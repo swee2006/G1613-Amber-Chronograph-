@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140D0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>G1613 – Amber Chronograph</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/amber-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Background ambient canvas glow -->
+    <div class="ambient-vignette" aria-hidden="true"></div>
+
+    <!-- MAIN MENU -->
+    <main id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-card">
+        <div class="emblem-wrap">
+          <img src="assets/images/amber-emblem.svg" alt="Amber Chronograph Emblem" class="emblem-img" />
+          <div class="emblem-ring"></div>
+        </div>
+        <p class="game-code">CHRONO-RELIC G1613</p>
+        <h1 class="game-title">AMBER CHRONOGRAPH</h1>
+        <p class="game-subtitle">
+          Restore the fossilized cavern's master beat before time freezes forever.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-icon">▶</span>
+            <span>Play Game</span>
+          </button>
+          <div class="menu-grid-btns">
+            <button id="btn-levels" class="btn btn-secondary" type="button">Level Select</button>
+            <button id="btn-howto" class="btn btn-secondary" type="button">How to Play</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">Settings</button>
+            <button id="btn-menu-sound" class="btn btn-secondary" type="button">Sound: ON</button>
+          </div>
+        </div>
+
+        <div class="menu-footer">
+          <span id="menu-progress-text">Levels Cleared: 0 / 10</span>
+          <span>•</span>
+          <span id="menu-highscore-text">Total Score: 0</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="panel-card panel-wide">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">CAVERN CHAMBERS</p>
+            <h2>Select Level</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <div class="panel-card panel-wide">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">CHRONOGRAPH MANUAL</p>
+            <h2>How to Play</h2>
+          </div>
+          <button id="btn-howto-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+
+        <div class="howto-grid">
+          <article class="howto-item">
+            <h3>1. Split Lap-Hands</h3>
+            <p>
+              You control two hands: the <strong class="txt-gold">Gold Hand</strong> and the
+              <strong class="txt-amber">Amber Hand</strong>. Switch hands with <code>E</code>
+              (or the Switch button) to activate matching colored relays.
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>2. Master Beat Sync</h3>
+            <p>
+              Each relay has a rotating beat needle. Stand near a relay and press
+              <code>Space</code> (or <strong>SYNC</strong>) while the needle passes through the
+              glowing <strong class="txt-gold">Golden Zone</strong>. Mistiming resets the relay briefly!
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>3. 90° Gravity Shift</h3>
+            <p>
+              From Level 4 onward, every <strong>5th player action</strong> (jumping, syncing, or
+              switching hands) rotates gravity <strong>90° clockwise</strong>. Move along walls and
+              push away from gravity to jump!
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>4. Hardening Amber Resin</h3>
+            <p>
+              From Level 5 onward, resin droplets drip from ceiling vents. Avoid falling drops and
+              step clear before glowing puddles harden into solid amber blocks.
+            </p>
+          </article>
+        </div>
+
+        <div class="controls-legend">
+          <div><strong>Desktop:</strong> <code>WASD / Arrows</code> Move &amp; Jump · <code>Space</code> Sync Relay · <code>E</code> Switch Hand · <code>ESC</code> Pause</div>
+          <div><strong>Mobile:</strong> Left Pad / Joystick to Move &amp; Jump · Right Buttons to Sync, Switch Hand &amp; Pause</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="panel-card">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">SYSTEM CALIBRATION</p>
+            <h2>Settings</h2>
+          </div>
+          <button id="btn-settings-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Sound Effects</div>
+              <div class="setting-desc">Clock ticks, relay chimes, gravity &amp; resin SFX</div>
+            </div>
+            <button id="toggle-sfx" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Cavern Ambient Music</div>
+              <div class="setting-desc">Synthesized atmospheric chronograph soundtrack</div>
+            </div>
+            <button id="toggle-music" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">On-Screen Touch Controls</div>
+              <div class="setting-desc">Auto detects touch devices, or force On / Off</div>
+            </div>
+            <button id="cycle-touch" class="btn btn-secondary btn-sm" type="button">AUTO</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Screen Shake</div>
+              <div class="setting-desc">Subtle camera pulse on gravity shifts and impacts</div>
+            </div>
+            <button id="toggle-shake" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row setting-danger">
+            <div>
+              <div class="setting-title">Reset Saved Progress</div>
+              <div class="setting-desc">Clear saved level stars and best scores</div>
+            </div>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen screen-game" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-group hud-left">
+          <div class="hud-pill hud-health" title="Cavern Integrity">
+            <span class="hud-label">HP</span>
+            <div id="hud-hearts" class="hearts-row" aria-label="Health"></div>
+          </div>
+          <div class="hud-pill hud-level">
+            <span id="hud-level-num" class="hud-label">LVL 1</span>
+            <span id="hud-level-name" class="hud-value">The First Tick</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-pill hud-beat">
+            <canvas id="hud-beat-canvas" width="44" height="44" aria-hidden="true"></canvas>
+            <div class="hud-beat-info">
+              <span class="hud-label">MASTER BEAT</span>
+              <span id="hud-timer" class="hud-value mono">00:00</span>
+            </div>
+          </div>
+          <div class="hud-pill hud-relays">
+            <span class="hud-label">RELAYS</span>
+            <span id="hud-relays" class="hud-value mono">0 / 2</span>
+          </div>
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div id="hud-gravity-pill" class="hud-pill hud-gravity" title="Gravity Direction & Actions Remaining">
+            <span id="hud-gravity-arrow" class="gravity-arrow">↓</span>
+            <div class="gravity-meta">
+              <span id="hud-gravity-label" class="hud-label">DOWN</span>
+              <div id="hud-gravity-pips" class="gravity-pips" aria-label="Actions until gravity shift"></div>
+            </div>
+          </div>
+
+          <div id="hud-hand-pill" class="hud-pill hud-hand gold" title="Active Lap-Hand (E to switch)">
+            <span class="hand-dot"></span>
+            <span id="hud-hand-label" class="hud-value">GOLD HAND</span>
+          </div>
+
+          <button id="btn-hud-sound" class="btn-icon-only" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+          <button id="btn-hud-pause" class="btn-icon-only" type="button" aria-label="Pause Game" title="Pause (ESC)">⏸</button>
+        </div>
+      </header>
+
+      <!-- Objective Banner -->
+      <div id="objective-banner" class="objective-banner" aria-live="polite"></div>
+
+      <!-- Canvas Stage -->
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Mobile / Touch Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+        <div class="touch-left">
+          <div id="joystick-zone" class="joystick-zone" aria-label="Virtual Joystick">
+            <div class="joystick-base">
+              <span class="joy-dir joy-up">▲</span>
+              <span class="joy-dir joy-down">▼</span>
+              <span class="joy-dir joy-left">◀</span>
+              <span class="joy-dir joy-right">▶</span>
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-right">
+          <button id="touch-btn-switch" class="touch-btn touch-btn-switch" type="button" aria-label="Switch Lap-Hand">
+            <span class="tbtn-main">HAND</span>
+            <span class="tbtn-sub">SWITCH</span>
+          </button>
+          <button id="touch-btn-interact" class="touch-btn touch-btn-interact" type="button" aria-label="Sync Relay">
+            <span class="tbtn-main">SYNC</span>
+            <span class="tbtn-sub">RELAY</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MODAL -->
+    <div id="overlay-pause" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+      <div class="modal-card">
+        <p class="panel-kicker">CHRONOGRAPH SUSPENDED</p>
+        <h2>Game Paused</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-restart" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-pause-sound" class="btn btn-secondary" type="button">Sound: ON</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE MODAL -->
+    <div id="overlay-complete" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Level Complete">
+      <div class="modal-card modal-celebrate">
+        <div class="complete-badge">✦</div>
+        <p id="complete-kicker" class="panel-kicker">CHRONOGRAPH RESTORED</p>
+        <h2 id="complete-title">Level Complete!</h2>
+        <p id="complete-subtitle" class="complete-sub">The ancient amber gate opens with a golden pulse.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Level Score</span>
+            <strong id="complete-score" class="stat-val">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time Taken</span>
+            <strong id="complete-time" class="stat-val">00:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Relays Synced</span>
+            <strong id="complete-relays" class="stat-val">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Score</span>
+            <strong id="complete-total" class="stat-val">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next Level →</button>
+          <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay Level</button>
+          <button id="btn-complete-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="overlay-gameover" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="modal-card modal-danger">
+        <div class="complete-badge danger-badge">✕</div>
+        <p class="panel-kicker">CAVERN FROZEN</p>
+        <h2>Chronograph Shattered</h2>
+        <p class="complete-sub">Your lap-hands lost integrity before the master beat stabilized.</p>
+
+        <div class="stats-grid stats-two">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <strong id="gameover-score" class="stat-val">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Relays Synced</span>
+            <strong id="gameover-relays" class="stat-val">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">Retry Level</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

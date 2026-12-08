@@ -1,0 +1,1 @@
+All game sound effects (clock ticks, relay chimes, gravity shift swoosh, resin hardening, and level completion fanfare) and atmospheric cavern music are synthesized procedurally at runtime using the browser's Web Audio API so the game works offline and with zero external asset dependencies.
