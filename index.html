@@ -264,3 +264,75 @@
         <h2>Game Paused</h2>
         <div class="modal-actions">
           <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-restart" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-pause-sound" class="btn btn-secondary" type="button">Sound: ON</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE MODAL -->
+    <div id="overlay-complete" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Level Complete">
+      <div class="modal-card modal-celebrate">
+        <div class="complete-badge">✦</div>
+        <p id="complete-kicker" class="panel-kicker">CHRONOGRAPH RESTORED</p>
+        <h2 id="complete-title">Level Complete!</h2>
+        <p id="complete-subtitle" class="complete-sub">The ancient amber gate opens with a golden pulse.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Level Score</span>
+            <strong id="complete-score" class="stat-val">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time Taken</span>
+            <strong id="complete-time" class="stat-val">00:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Relays Synced</span>
+            <strong id="complete-relays" class="stat-val">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Score</span>
+            <strong id="complete-total" class="stat-val">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next Level →</button>
+          <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay Level</button>
+          <button id="btn-complete-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="overlay-gameover" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="modal-card modal-danger">
+        <div class="complete-badge danger-badge">✕</div>
+        <p class="panel-kicker">CAVERN FROZEN</p>
+        <h2>Chronograph Shattered</h2>
+        <p class="complete-sub">Your lap-hands lost integrity before the master beat stabilized.</p>
+
+        <div class="stats-grid stats-two">
+          <div class="stat-box">
+            <span class="stat-label">Score</span>
+            <strong id="gameover-score" class="stat-val">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Relays Synced</span>
+            <strong id="gameover-relays" class="stat-val">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">Retry Level</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
