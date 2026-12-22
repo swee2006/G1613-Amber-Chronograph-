@@ -262,3 +262,74 @@ body {
 .btn-toggle.active {
   background: linear-gradient(180deg, #FFBF00 0%, #D97706 100%);
   border-color: #FFD700;
+  color: #140D0A;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-grid-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.menu-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 191, 0, 0.16);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* PANEL HEADER */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 191, 0, 0.2);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--golden-yellow);
+}
+
+/* LEVEL SELECT */
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.level-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 5px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 191, 0, 0.28);
+  background: linear-gradient(160deg, rgba(56, 31, 19, 0.92), rgba(22, 13, 9, 0.96));
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.level-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--golden-yellow);
+  box-shadow: 0 8px 20px rgba(255, 191, 0, 0.18);
