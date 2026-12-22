@@ -124,3 +124,56 @@
             <h2>Settings</h2>
           </div>
           <button id="btn-settings-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Sound Effects</div>
+              <div class="setting-desc">Clock ticks, relay chimes, gravity &amp; resin SFX</div>
+            </div>
+            <button id="toggle-sfx" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Cavern Ambient Music</div>
+              <div class="setting-desc">Synthesized atmospheric chronograph soundtrack</div>
+            </div>
+            <button id="toggle-music" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">On-Screen Touch Controls</div>
+              <div class="setting-desc">Auto detects touch devices, or force On / Off</div>
+            </div>
+            <button id="cycle-touch" class="btn btn-secondary btn-sm" type="button">AUTO</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Screen Shake</div>
+              <div class="setting-desc">Subtle camera pulse on gravity shifts and impacts</div>
+            </div>
+            <button id="toggle-shake" class="btn btn-toggle active" type="button">ON</button>
+          </div>
+
+          <div class="setting-row setting-danger">
+            <div>
+              <div class="setting-title">Reset Saved Progress</div>
+              <div class="setting-desc">Clear saved level stars and best scores</div>
+            </div>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen screen-game" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-group hud-left">
+          <div class="hud-pill hud-health" title="Cavern Integrity">
+            <span class="hud-label">HP</span>
