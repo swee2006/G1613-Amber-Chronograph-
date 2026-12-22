@@ -1,0 +1,68 @@
+:root {
+  --amber-gold: #FFBF00;
+  --deep-brown: #321B10;
+  --resin-orange: #D97706;
+  --golden-yellow: #FFD700;
+  --dark-cavern: #140D0A;
+
+  --surface-dark: rgba(24, 14, 10, 0.92);
+  --surface-card: rgba(36, 20, 12, 0.95);
+  --border-amber: rgba(255, 191, 0, 0.35);
+  --border-bright: rgba(255, 215, 0, 0.72);
+  --text-main: #FFF5DC;
+  --text-muted: #D5B88E;
+  --danger: #EF4444;
+  --success: #FBBF24;
+
+  --font-display: "Cinzel", "Georgia", "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--dark-cavern);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(217, 119, 6, 0.18) 0%, rgba(50, 27, 16, 0.45) 48%, rgba(20, 13, 10, 1) 100%),
+    var(--dark-cavern);
+  overflow: hidden;
+}
+
+.ambient-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(10, 6, 4, 0.78) 100%);
+  z-index: 1;
+}
+
+/* SCREENS */
+.screen {
