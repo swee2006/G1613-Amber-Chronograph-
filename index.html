@@ -177,3 +177,59 @@
         <div class="hud-group hud-left">
           <div class="hud-pill hud-health" title="Cavern Integrity">
             <span class="hud-label">HP</span>
+            <div id="hud-hearts" class="hearts-row" aria-label="Health"></div>
+          </div>
+          <div class="hud-pill hud-level">
+            <span id="hud-level-num" class="hud-label">LVL 1</span>
+            <span id="hud-level-name" class="hud-value">The First Tick</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-pill hud-beat">
+            <canvas id="hud-beat-canvas" width="44" height="44" aria-hidden="true"></canvas>
+            <div class="hud-beat-info">
+              <span class="hud-label">MASTER BEAT</span>
+              <span id="hud-timer" class="hud-value mono">00:00</span>
+            </div>
+          </div>
+          <div class="hud-pill hud-relays">
+            <span class="hud-label">RELAYS</span>
+            <span id="hud-relays" class="hud-value mono">0 / 2</span>
+          </div>
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div id="hud-gravity-pill" class="hud-pill hud-gravity" title="Gravity Direction & Actions Remaining">
+            <span id="hud-gravity-arrow" class="gravity-arrow">↓</span>
+            <div class="gravity-meta">
+              <span id="hud-gravity-label" class="hud-label">DOWN</span>
+              <div id="hud-gravity-pips" class="gravity-pips" aria-label="Actions until gravity shift"></div>
+            </div>
+          </div>
+
+          <div id="hud-hand-pill" class="hud-pill hud-hand gold" title="Active Lap-Hand (E to switch)">
+            <span class="hand-dot"></span>
+            <span id="hud-hand-label" class="hud-value">GOLD HAND</span>
+          </div>
+
+          <button id="btn-hud-sound" class="btn-icon-only" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+          <button id="btn-hud-pause" class="btn-icon-only" type="button" aria-label="Pause Game" title="Pause (ESC)">⏸</button>
+        </div>
+      </header>
+
+      <!-- Objective Banner -->
+      <div id="objective-banner" class="objective-banner" aria-live="polite"></div>
+
+      <!-- Canvas Stage -->
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <!-- Mobile / Touch Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+        <div class="touch-left">
