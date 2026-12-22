@@ -233,3 +233,34 @@
       <!-- Mobile / Touch Controls -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
         <div class="touch-left">
+          <div id="joystick-zone" class="joystick-zone" aria-label="Virtual Joystick">
+            <div class="joystick-base">
+              <span class="joy-dir joy-up">▲</span>
+              <span class="joy-dir joy-down">▼</span>
+              <span class="joy-dir joy-left">◀</span>
+              <span class="joy-dir joy-right">▶</span>
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-right">
+          <button id="touch-btn-switch" class="touch-btn touch-btn-switch" type="button" aria-label="Switch Lap-Hand">
+            <span class="tbtn-main">HAND</span>
+            <span class="tbtn-sub">SWITCH</span>
+          </button>
+          <button id="touch-btn-interact" class="touch-btn touch-btn-interact" type="button" aria-label="Sync Relay">
+            <span class="tbtn-main">SYNC</span>
+            <span class="tbtn-sub">RELAY</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MODAL -->
+    <div id="overlay-pause" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+      <div class="modal-card">
+        <p class="panel-kicker">CHRONOGRAPH SUSPENDED</p>
+        <h2>Game Paused</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
