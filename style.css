@@ -66,3 +66,101 @@ body {
 
 /* SCREENS */
 .screen {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  animation: fadeIn 0.25s ease-out;
+}
+
+.screen.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* CARDS */
+.menu-card,
+.panel-card,
+.modal-card {
+  width: min(500px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: linear-gradient(165deg, rgba(50, 27, 16, 0.96) 0%, rgba(20, 13, 10, 0.98) 100%);
+  border: 1px solid var(--border-amber);
+  border-radius: 20px;
+  padding: 26px 24px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(255, 191, 0, 0.14),
+    inset 0 1px 0 rgba(255, 215, 0, 0.22);
+}
+
+.panel-wide {
+  width: min(880px, 100%);
+}
+
+.menu-card {
+  text-align: center;
+}
+
+/* EMBLEM */
+.emblem-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+}
+
+.emblem-img {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  filter: drop-shadow(0 0 14px rgba(255, 191, 0, 0.55));
+  z-index: 2;
+}
+
+.emblem-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 24px;
+  border: 1px dashed rgba(255, 215, 0, 0.45);
+  animation: spinSlow 24s linear infinite;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.game-code,
+.panel-kicker {
+  margin: 0 0 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber-gold);
+}
+
+.game-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 4.4vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #FFF5DC 0%, #FFD700 50%, #D97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(255, 191, 0, 0.25));
