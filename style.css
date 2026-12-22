@@ -766,3 +766,50 @@ code {
   width: 92px;
   height: 92px;
   background: radial-gradient(circle at 35% 30%, #FFF0A8, #FFD700 55%, #D97706 100%);
+}
+
+.touch-btn-switch {
+  background: radial-gradient(circle at 35% 30%, #FDBA74, #D97706 60%, #78350F 100%);
+  color: #FFF5DC;
+  border-color: rgba(253, 186, 116, 0.7);
+}
+
+.tbtn-main {
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+}
+
+.tbtn-sub {
+  font-size: 0.62rem;
+  opacity: 0.85;
+  letter-spacing: 0.08em;
+}
+
+/* MODALS */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 6, 4, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal-overlay.active {
+  display: flex;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-card {
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.modal-card h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
