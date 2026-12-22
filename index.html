@@ -53,3 +53,74 @@
     <section id="screen-levels" class="screen" aria-label="Level Selection">
       <div class="panel-card panel-wide">
         <header class="panel-header">
+          <div>
+            <p class="panel-kicker">CAVERN CHAMBERS</p>
+            <h2>Select Level</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <div class="panel-card panel-wide">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">CHRONOGRAPH MANUAL</p>
+            <h2>How to Play</h2>
+          </div>
+          <button id="btn-howto-back" class="btn btn-ghost" type="button">← Back</button>
+        </header>
+
+        <div class="howto-grid">
+          <article class="howto-item">
+            <h3>1. Split Lap-Hands</h3>
+            <p>
+              You control two hands: the <strong class="txt-gold">Gold Hand</strong> and the
+              <strong class="txt-amber">Amber Hand</strong>. Switch hands with <code>E</code>
+              (or the Switch button) to activate matching colored relays.
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>2. Master Beat Sync</h3>
+            <p>
+              Each relay has a rotating beat needle. Stand near a relay and press
+              <code>Space</code> (or <strong>SYNC</strong>) while the needle passes through the
+              glowing <strong class="txt-gold">Golden Zone</strong>. Mistiming resets the relay briefly!
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>3. 90° Gravity Shift</h3>
+            <p>
+              From Level 4 onward, every <strong>5th player action</strong> (jumping, syncing, or
+              switching hands) rotates gravity <strong>90° clockwise</strong>. Move along walls and
+              push away from gravity to jump!
+            </p>
+          </article>
+          <article class="howto-item">
+            <h3>4. Hardening Amber Resin</h3>
+            <p>
+              From Level 5 onward, resin droplets drip from ceiling vents. Avoid falling drops and
+              step clear before glowing puddles harden into solid amber blocks.
+            </p>
+          </article>
+        </div>
+
+        <div class="controls-legend">
+          <div><strong>Desktop:</strong> <code>WASD / Arrows</code> Move &amp; Jump · <code>Space</code> Sync Relay · <code>E</code> Switch Hand · <code>ESC</code> Pause</div>
+          <div><strong>Mobile:</strong> Left Pad / Joystick to Move &amp; Jump · Right Buttons to Sync, Switch Hand &amp; Pause</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="panel-card">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">SYSTEM CALIBRATION</p>
+            <h2>Settings</h2>
+          </div>
+          <button id="btn-settings-back" class="btn btn-ghost" type="button">← Back</button>
