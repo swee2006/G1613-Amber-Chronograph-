@@ -333,3 +333,83 @@ body {
   transform: translateY(-2px);
   border-color: var(--golden-yellow);
   box-shadow: 0 8px 20px rgba(255, 191, 0, 0.18);
+}
+
+.level-tile.completed {
+  border-color: rgba(255, 215, 0, 0.65);
+  background: linear-gradient(160deg, rgba(78, 43, 18, 0.95), rgba(28, 16, 10, 0.98));
+}
+
+.level-tile-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--amber-gold);
+}
+
+.level-tile-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.level-tile-tag {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.level-tile-score {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--golden-yellow);
+}
+
+/* HOW TO PLAY */
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.howto-item {
+  background: rgba(20, 13, 10, 0.65);
+  border: 1px solid rgba(255, 191, 0, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.howto-item h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--amber-gold);
+}
+
+.howto-item p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.txt-gold { color: var(--golden-yellow); }
+.txt-amber { color: #FF9429; }
+
+code {
+  background: rgba(255, 191, 0, 0.14);
+  border: 1px solid rgba(255, 191, 0, 0.28);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--golden-yellow);
+}
+
+.controls-legend {
+  margin-top: 14px;
+  padding: 12px 14px;
