@@ -48,10 +48,14 @@
     completed: 0,
     health: 3,
     activeHand: "gold",
+    gravity: 0,
+    actionsUntilShift: 0,
     relays: [],
     platforms: [],
     jumpQueued: false,
     messageUntil: 0,
+    touchMode: "auto",
+    joystick: { x: 0, y: 0, pointerId: null, jumping: false },
     player: { x: 116, y: 570, width: 28, height: 38, vx: 0, vy: 0 },
     keys: new Set()
   };
@@ -100,6 +104,8 @@
     state.score = 0;
     state.health = 3;
     state.activeHand = "gold";
+    state.gravity = 0;
+    state.actionsUntilShift = 0;
     state.relays = Array.from({ length: LEVELS[index].relayCount }, (_, relayIndex) => ({
       x: 420 + relayIndex * 340,
       y: 590,
@@ -109,6 +115,9 @@
     }));
     state.platforms = [
       { x: 0, y: 630, width: WIDTH, height: 90 },
+      { x: 0, y: 0, width: WIDTH, height: 24 },
+      { x: 0, y: 24, width: 24, height: 606 },
+      { x: WIDTH - 24, y: 24, width: 24, height: 606 },
       { x: 300, y: 535, width: 180, height: 24 },
       { x: 610, y: 455, width: 190, height: 24 },
       { x: 920, y: 525, width: 190, height: 24 }
@@ -137,6 +146,16 @@
     byId("hud-relays").textContent = `${state.relays.filter((relay) => relay.synced).length} / ${state.relays.length}`;
     byId("hud-hand-label").textContent = `${state.activeHand.toUpperCase()} HAND`;
     byId("hud-hand-pill").className = `hud-pill hud-hand ${state.activeHand}`;
+    const directions = ["↓", "←", "↑", "→"];
+    const labels = ["DOWN", "LEFT", "UP", "RIGHT"];
+    byId("hud-gravity-arrow").textContent = directions[state.gravity];
+    byId("hud-gravity-arrow").style.transform = `rotate(${state.gravity * 90}deg)`;
+    byId("hud-gravity-label").textContent = labels[state.gravity];
+    byId("hud-gravity-pips").replaceChildren(...Array.from({ length: 5 }, (_, index) => {
+      const pip = document.createElement("span");
+      pip.className = `g-pip${index < state.actionsUntilShift ? " active" : ""}${!level.gravityShift ? " locked" : ""}`;
+      return pip;
+    }));
     byId("hud-hearts").replaceChildren(...Array.from({ length: 3 }, (_, index) => {
       const heart = document.createElement("span");
       heart.className = `heart-gem${index >= state.health ? " lost" : ""}`;
@@ -221,12 +240,14 @@
   }
 
   function switchHand() {
+    advanceAction();
     state.activeHand = state.activeHand === "gold" ? "amber" : "gold";
     updateHud();
     setMessage(`${state.activeHand.toUpperCase()} HAND ACTIVE`);
   }
 
   function syncRelay() {
+    advanceAction();
     const player = state.player;
     const relay = state.relays
       .filter((item) => !item.synced)
@@ -251,6 +272,16 @@
     if (state.relays.every((item) => item.synced)) completeLevel();
   }
 
+  function advanceAction() {
+    if (!LEVELS[state.level].gravityShift) return;
+    state.actionsUntilShift += 1;
+    if (state.actionsUntilShift === 5) {
+      state.actionsUntilShift = 0;
+      state.gravity = (state.gravity + 1) % 4;
+      setMessage("GRAVITY SHIFT!");
+    }
+  }
+
   function completeLevel() {
     state.running = false;
     state.completed = Math.max(state.completed, state.level + 1);
@@ -271,39 +302,79 @@
 
   function updatePlayer(delta) {
     const player = state.player;
-    const movingLeft = state.keys.has("ArrowLeft") || state.keys.has("a");
-    const movingRight = state.keys.has("ArrowRight") || state.keys.has("d");
-    player.vx = (movingRight ? 260 : 0) - (movingLeft ? 260 : 0);
+    const left = state.keys.has("ArrowLeft") || state.keys.has("a");
+    const right = state.keys.has("ArrowRight") || state.keys.has("d");
+    const direction = { x: [0, -1, 0, 1][state.gravity], y: [1, 0, -1, 0][state.gravity] };
+    const tangent = { x: direction.y, y: -direction.x };
+    const move = Math.max(-1, Math.min(1, (right ? 1 : 0) - (left ? 1 : 0) + state.joystick.x));
+    player.vx = tangent.x * move * 260;
+    player.vy = tangent.y * move * 260;
     if (state.jumpQueued && player.grounded) {
-      player.vy = -570;
+      player.vx = -direction.x * 570;
+      player.vy = -direction.y * 570;
       player.grounded = false;
+      advanceAction();
     }
     state.jumpQueued = false;
 
-    const previousBottom = player.y + player.height;
-    player.x = Math.max(0, Math.min(WIDTH - player.width, player.x + player.vx * delta));
-    player.vy = Math.min(player.vy + 1500 * delta, 900);
+    const previous = { x: player.x, y: player.y };
+    player.vx += direction.x * 1500 * delta;
+    player.vy += direction.y * 1500 * delta;
+    const maxX = WIDTH - player.width;
+    const maxY = HEIGHT - player.height;
+    player.x = Math.max(0, Math.min(maxX, player.x + player.vx * delta));
     player.y += player.vy * delta;
     player.grounded = false;
-
-    if (player.vy >= 0) {
-      const nextBottom = player.y + player.height;
-      const platform = state.platforms.find((item) =>
-        previousBottom <= item.y
-        && nextBottom >= item.y
-        && player.x + player.width > item.x
-        && player.x < item.x + item.width
-      );
+    player.y = Math.max(0, Math.min(maxY, player.y));
+    const gravitySpeed = player.vx * direction.x + player.vy * direction.y;
+    if (gravitySpeed >= 0) {
+      const platform = state.platforms.find((item) => {
+        const overlapsX = player.x + player.width > item.x && player.x < item.x + item.width;
+        const overlapsY = player.y + player.height > item.y && player.y < item.y + item.height;
+        if (direction.y > 0) return previous.y + player.height <= item.y && player.y + player.height >= item.y && overlapsX;
+        if (direction.y < 0) return previous.y >= item.y + item.height && player.y <= item.y + item.height && overlapsX;
+        if (direction.x > 0) return previous.x + player.width <= item.x && player.x + player.width >= item.x && overlapsY;
+        return previous.x >= item.x + item.width && player.x <= item.x + item.width && overlapsY;
+      });
       if (platform) {
-        player.y = platform.y - player.height;
+        if (direction.y > 0) player.y = platform.y - player.height;
+        else if (direction.y < 0) player.y = platform.y + platform.height;
+        else if (direction.x > 0) player.x = platform.x - player.width;
+        else player.x = platform.x + platform.width;
+        player.vx = 0;
         player.vy = 0;
         player.grounded = true;
       }
     }
-    if (player.y < 0) {
-      player.y = 0;
-      player.vy = 0;
-    }
+  }
+
+  function setTouchMode(mode) {
+    state.touchMode = mode;
+    const detected = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches;
+    byId("touch-controls").classList.toggle("visible", mode === "on" || (mode === "auto" && detected));
+    byId("cycle-touch").textContent = mode.toUpperCase();
+  }
+
+  function updateJoystick(event) {
+    const bounds = byId("joystick-zone").getBoundingClientRect();
+    const dx = event.clientX - (bounds.left + bounds.width / 2);
+    const dy = event.clientY - (bounds.top + bounds.height / 2);
+    const radius = bounds.width * 0.32;
+    const length = Math.hypot(dx, dy);
+    const scale = length > radius ? radius / length : 1;
+    state.joystick.x = Math.max(-1, Math.min(1, dx * scale / radius));
+    state.joystick.y = Math.max(-1, Math.min(1, dy * scale / radius));
+    byId("joystick-knob").style.transform = `translate(${dx * scale}px, ${dy * scale}px)`;
+    if (state.joystick.y < -0.55 && !state.joystick.jumping) state.jumpQueued = true;
+    state.joystick.jumping = state.joystick.y < -0.35;
+  }
+
+  function releaseJoystick() {
+    state.joystick.x = 0;
+    state.joystick.y = 0;
+    state.joystick.pointerId = null;
+    state.joystick.jumping = false;
+    byId("joystick-knob").style.transform = "translate(0px, 0px)";
   }
 
   function frame(timestamp) {
@@ -359,6 +430,22 @@
     });
     byId("touch-btn-switch").addEventListener("click", switchHand);
     byId("touch-btn-interact").addEventListener("click", syncRelay);
+    byId("cycle-touch").addEventListener("click", () => {
+      setTouchMode(state.touchMode === "auto" ? "on" : state.touchMode === "on" ? "off" : "auto");
+    });
+    const joystickZone = byId("joystick-zone");
+    joystickZone.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      state.joystick.pointerId = event.pointerId;
+      joystickZone.setPointerCapture(event.pointerId);
+      updateJoystick(event);
+    });
+    joystickZone.addEventListener("pointermove", (event) => {
+      if (event.pointerId === state.joystick.pointerId) updateJoystick(event);
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) =>
+      joystickZone.addEventListener(name, releaseJoystick)
+    );
     document.addEventListener("keydown", (event) => {
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "a", "d", "w", "e"].includes(key)) event.preventDefault();
@@ -378,6 +465,7 @@
   bindEvents();
   buildLevelTiles();
   updateMenuStats();
+  setTouchMode("auto");
   drawStage();
   window.requestAnimationFrame(frame);
 })();
