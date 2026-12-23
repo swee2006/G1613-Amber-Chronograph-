@@ -19,6 +19,8 @@ A complete, mobile-friendly 2D HTML5 Canvas arcade game built with **HTML5**, **
 1. Open `index.html` directly in a modern web browser (Chrome, Edge, Safari, Firefox), **or**
 2. Open the project folder in VS Code and launch with the **Live Server** extension.
 
+Progress, best scores, and settings are saved in the browser's local storage. Use **Settings → Reset Saved Progress** to clear saved campaign data. Sound and ambient music are generated with the Web Audio API; the browser may require a user gesture before playing audio.
+
 ## File Structure
 
 ```text

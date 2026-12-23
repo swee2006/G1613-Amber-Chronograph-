@@ -3,6 +3,7 @@
 
   const WIDTH = 1280;
   const HEIGHT = 720;
+  const SAVE_KEY = "amberChronographSave";
   const LEVELS = [
     ["The First Tick", "A quiet chamber to learn the rhythm."],
     ["The Golden Pendulum", "Find the amber relay."],
@@ -56,23 +57,131 @@
     messageUntil: 0,
     touchMode: "auto",
     joystick: { x: 0, y: 0, pointerId: null, jumping: false },
+    resinDrops: [],
+    resinPools: [],
+    nextResinAt: 0,
+    invulnerableUntil: 0,
+    bestScores: Array(LEVELS.length).fill(0),
+    settings: { sfx: true, music: true, shake: true },
     player: { x: 116, y: 570, width: 28, height: 38, vx: 0, vy: 0 },
     keys: new Set()
   };
+  let audioContext = null;
+  let musicOscillator = null;
+  let musicGain = null;
+  let musicTimer = 0;
+  let musicStep = 0;
 
   function setScreen(name) {
     state.screen = name;
     screens.forEach((screen) => screen.classList.toggle("active", screen.id === `screen-${name}`));
   }
 
+  function damagePlayer() {
+    if (state.elapsed < state.invulnerableUntil) return;
+    state.health -= 1;
+    state.invulnerableUntil = state.elapsed + 1.2;
+    setMessage("AMBER BURN! MOVE CLEAR OF THE RESIN");
+    playTone(130, 0.25, "sawtooth");
+    if (state.settings.shake && typeof canvas.animate === "function") {
+      canvas.animate(
+        [{ transform: "translateX(-7px)" }, { transform: "translateX(7px)" }, { transform: "translateX(0)" }],
+        { duration: 180 }
+      );
+    }
+    updateHud();
+    if (state.health <= 0) {
+      state.running = false;
+      stopMusic();
+      byId("gameover-score").textContent = String(state.score);
+      byId("gameover-relays").textContent = `${state.relays.filter((relay) => relay.synced).length} / ${state.relays.length}`;
+      setOverlay("gameover", true);
+    }
+  }
+
+  function updateHazards(delta) {
+    if (!LEVELS[state.level].resin) return;
+    if (state.elapsed >= state.nextResinAt) {
+      state.resinDrops.push({ x: 60 + Math.random() * (WIDTH - 120), y: 28, speed: 230 + Math.random() * 90 });
+      state.nextResinAt = state.elapsed + 2.2 + Math.random() * 1.4;
+    }
+    const player = state.player;
+    state.resinDrops = state.resinDrops.filter((drop) => {
+      drop.y += drop.speed * delta;
+      const hit = drop.x > player.x - 8 && drop.x < player.x + player.width + 8
+        && drop.y + 10 > player.y && drop.y - 10 < player.y + player.height;
+      if (hit) {
+        damagePlayer();
+        return false;
+      }
+      if (drop.y >= 620) {
+        state.resinPools.push({ x: drop.x, hardensAt: state.elapsed + 1.4, expiresAt: state.elapsed + 7, platform: null });
+        return false;
+      }
+      return true;
+    });
+    state.resinPools = state.resinPools.filter((pool) => {
+      if (!pool.platform && state.elapsed >= pool.hardensAt) {
+        pool.platform = { x: pool.x - 24, y: 598, width: 48, height: 32, kind: "resin" };
+        state.platforms.push(pool.platform);
+      }
+      if (state.elapsed >= pool.expiresAt) {
+        if (pool.platform) state.platforms = state.platforms.filter((platform) => platform !== pool.platform);
+        return false;
+      }
+      return true;
+    });
+  }
+
   function setOverlay(name, visible) {
     byId(`overlay-${name}`).classList.toggle("active", visible);
-    if (name === "pause") state.paused = visible;
+    if (name === "pause") {
+      state.paused = visible;
+      if (visible) stopMusic();
+      else if (state.running) startMusic();
+    }
   }
 
   function formatTime(seconds) {
     const wholeSeconds = Math.floor(seconds);
     return `${String(Math.floor(wholeSeconds / 60)).padStart(2, "0")}:${String(wholeSeconds % 60).padStart(2, "0")}`;
+  }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") throw new Error("Save data must be an object.");
+      if (Number.isInteger(saved.completed)) state.completed = Math.max(0, Math.min(LEVELS.length, saved.completed));
+      if (Number.isFinite(saved.totalScore)) state.totalScore = Math.max(0, saved.totalScore);
+      if (Array.isArray(saved.bestScores)) {
+        state.bestScores = LEVELS.map((_, index) =>
+          Number.isFinite(saved.bestScores[index]) ? Math.max(0, saved.bestScores[index]) : 0
+        );
+      }
+      if (saved.settings && typeof saved.settings === "object") {
+        ["sfx", "music", "shake"].forEach((key) => {
+          if (typeof saved.settings[key] === "boolean") state.settings[key] = saved.settings[key];
+        });
+        if (["auto", "on", "off"].includes(saved.settings.touchMode)) state.touchMode = saved.settings.touchMode;
+      }
+    } catch (error) {
+      console.warn("Could not load Amber Chronograph save data.", error);
+    }
+  }
+
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        completed: state.completed,
+        totalScore: state.totalScore,
+        bestScores: state.bestScores,
+        settings: { ...state.settings, touchMode: state.touchMode }
+      }));
+    } catch (error) {
+      console.warn("Could not save Amber Chronograph progress.", error);
+    }
   }
 
   function updateMenuStats() {
@@ -106,6 +215,10 @@
     state.activeHand = "gold";
     state.gravity = 0;
     state.actionsUntilShift = 0;
+    state.resinDrops = [];
+    state.resinPools = [];
+    state.nextResinAt = 2;
+    state.invulnerableUntil = 0;
     state.relays = Array.from({ length: LEVELS[index].relayCount }, (_, relayIndex) => ({
       x: 420 + relayIndex * 340,
       y: 590,
@@ -135,6 +248,7 @@
     state.paused = false;
     updateHud();
     byId("objective-banner").textContent = LEVELS[index].description;
+    startMusic();
   }
 
   function updateHud() {
@@ -202,10 +316,25 @@
     }
 
     state.platforms.forEach((platform) => {
-      ctx.fillStyle = "#4a2918";
+      ctx.fillStyle = platform.kind === "resin" ? "#d97706" : "#4a2918";
       ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
-      ctx.fillStyle = "#a45d1c";
+      ctx.fillStyle = platform.kind === "resin" ? "#ffd700" : "#a45d1c";
       ctx.fillRect(platform.x, platform.y, platform.width, 5);
+    });
+    state.resinPools.forEach((pool) => {
+      ctx.fillStyle = state.elapsed >= pool.hardensAt ? "rgba(255, 191, 0, 0.72)" : "rgba(255, 140, 0, 0.44)";
+      ctx.beginPath();
+      ctx.ellipse(pool.x, 625, 28, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    state.resinDrops.forEach((drop) => {
+      ctx.fillStyle = "#ff8c00";
+      ctx.shadowColor = "#ffd700";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.ellipse(drop.x, drop.y, 7, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
     });
     state.relays.forEach((relay) => {
       ctx.save();
@@ -229,7 +358,9 @@
     });
 
     ctx.fillStyle = state.activeHand === "gold" ? "#ffd700" : "#ff8c00";
+    ctx.globalAlpha = state.elapsed < state.invulnerableUntil ? 0.45 : 1;
     ctx.fillRect(state.player.x, state.player.y, state.player.width, state.player.height);
+    ctx.globalAlpha = 1;
     ctx.fillStyle = "#fff5dc";
     ctx.fillRect(state.player.x + 16, state.player.y + 8, 5, 5);
   }
@@ -244,6 +375,7 @@
     state.activeHand = state.activeHand === "gold" ? "amber" : "gold";
     updateHud();
     setMessage(`${state.activeHand.toUpperCase()} HAND ACTIVE`);
+    playTone(390, 0.1, "sine");
   }
 
   function syncRelay() {
@@ -268,6 +400,7 @@
     }
     relay.synced = true;
     state.score += 250;
+    playTone(740, 0.22, "triangle");
     setMessage("RELAY SYNCHRONIZED +250");
     if (state.relays.every((item) => item.synced)) completeLevel();
   }
@@ -279,13 +412,18 @@
       state.actionsUntilShift = 0;
       state.gravity = (state.gravity + 1) % 4;
       setMessage("GRAVITY SHIFT!");
+      playTone(220, 0.35, "sawtooth");
     }
   }
 
   function completeLevel() {
     state.running = false;
+    stopMusic();
     state.completed = Math.max(state.completed, state.level + 1);
     state.totalScore += state.score;
+    state.bestScores[state.level] = Math.max(state.bestScores[state.level], state.score);
+    saveGame();
+    playTone(660, 0.45, "triangle");
     byId("complete-title").textContent = state.level === LEVELS.length - 1 ? "Chronograph Restored!" : "Level Complete!";
     byId("complete-subtitle").textContent = LEVELS[state.level].description;
     byId("complete-score").textContent = String(state.score);
@@ -353,6 +491,102 @@
     const detected = navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches;
     byId("touch-controls").classList.toggle("visible", mode === "on" || (mode === "auto" && detected));
     byId("cycle-touch").textContent = mode.toUpperCase();
+    if (state.settings) saveGame();
+  }
+
+  function getAudioContext() {
+    if (!audioContext) {
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        console.warn("Web Audio is not available; sound is disabled.");
+        return null;
+      }
+      audioContext = new AudioContextConstructor();
+    }
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch((error) => console.warn("Could not resume game audio.", error));
+    }
+    return audioContext;
+  }
+
+  function playTone(frequency, duration, type) {
+    if (!state.settings.sfx) return;
+    const audio = getAudioContext();
+    if (!audio) return;
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+  }
+
+  function startMusic() {
+    if (!state.settings.music || musicOscillator) return;
+    const audio = getAudioContext();
+    if (!audio) return;
+    musicOscillator = audio.createOscillator();
+    musicGain = audio.createGain();
+    musicOscillator.type = "triangle";
+    musicGain.gain.setValueAtTime(0.0001, audio.currentTime);
+    musicGain.gain.linearRampToValueAtTime(0.025, audio.currentTime + 0.5);
+    musicOscillator.connect(musicGain);
+    musicGain.connect(audio.destination);
+    musicOscillator.start();
+    const notes = [110, 130.81, 164.81, 146.83, 98, 123.47];
+    musicTimer = window.setInterval(() => {
+      if (musicOscillator && audioContext) {
+        musicOscillator.frequency.setTargetAtTime(notes[musicStep % notes.length], audioContext.currentTime, 0.18);
+        musicStep += 1;
+      }
+    }, 850);
+  }
+
+  function stopMusic() {
+    if (musicTimer) window.clearInterval(musicTimer);
+    musicTimer = 0;
+    if (!musicOscillator) return;
+    const oscillator = musicOscillator;
+    const gain = musicGain;
+    musicOscillator = null;
+    musicGain = null;
+    if (gain && audioContext) {
+      gain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.08);
+      window.setTimeout(() => {
+        oscillator.stop();
+        oscillator.disconnect();
+        gain.disconnect();
+      }, 300);
+    }
+  }
+
+  function updateSettingButtons() {
+    [["toggle-sfx", "sfx"], ["toggle-music", "music"], ["toggle-shake", "shake"]].forEach(([id, key]) => {
+      const button = byId(id);
+      button.textContent = state.settings[key] ? "ON" : "OFF";
+      button.classList.toggle("active", state.settings[key]);
+    });
+    byId("btn-menu-sound").textContent = `Sound: ${state.settings.sfx ? "ON" : "OFF"}`;
+    byId("btn-pause-sound").textContent = `Sound: ${state.settings.sfx ? "ON" : "OFF"}`;
+    byId("btn-hud-sound").textContent = state.settings.sfx ? "🔊" : "🔇";
+    byId("btn-hud-sound").setAttribute("aria-label", state.settings.sfx ? "Turn sound off" : "Turn sound on");
+  }
+
+  function toggleSetting(key) {
+    state.settings[key] = !state.settings[key];
+    if (key === "music") {
+      if (state.settings.music && state.running && !state.paused) startMusic();
+      else stopMusic();
+    }
+    updateSettingButtons();
+    saveGame();
+    if (key === "sfx" && state.settings.sfx) playTone(520, 0.12, "sine");
   }
 
   function updateJoystick(event) {
@@ -384,6 +618,12 @@
       state.relays.forEach((relay) => {
         if (!relay.synced) relay.phase = (relay.phase + delta * LEVELS[state.level].beatSpeed * 2.5) % (Math.PI * 2);
       });
+      updateHazards(delta);
+      if (!state.running) {
+        state.lastFrame = timestamp;
+        window.requestAnimationFrame(frame);
+        return;
+      }
       updatePlayer(delta);
       if (timestamp > state.messageUntil) byId("objective-banner").textContent = LEVELS[state.level].description;
       updateHud();
@@ -411,6 +651,21 @@
       setOverlay("pause", false);
       setScreen("menu");
       updateMenuStats();
+    });
+    byId("btn-menu-sound").addEventListener("click", () => toggleSetting("sfx"));
+    byId("btn-hud-sound").addEventListener("click", () => toggleSetting("sfx"));
+    byId("btn-pause-sound").addEventListener("click", () => toggleSetting("sfx"));
+    byId("toggle-sfx").addEventListener("click", () => toggleSetting("sfx"));
+    byId("toggle-music").addEventListener("click", () => toggleSetting("music"));
+    byId("toggle-shake").addEventListener("click", () => toggleSetting("shake"));
+    byId("btn-reset-progress").addEventListener("click", () => {
+      if (!window.confirm("Clear all saved progress and best scores?")) return;
+      state.completed = 0;
+      state.totalScore = 0;
+      state.bestScores = Array(LEVELS.length).fill(0);
+      buildLevelTiles();
+      updateMenuStats();
+      saveGame();
     });
     byId("btn-restart").addEventListener("click", () => startLevel(state.level));
     byId("btn-next-level").addEventListener("click", () => startLevel(Math.min(state.level + 1, LEVELS.length - 1)));
@@ -462,10 +717,12 @@
     });
   }
 
+  loadSave();
   bindEvents();
   buildLevelTiles();
   updateMenuStats();
-  setTouchMode("auto");
+  updateSettingButtons();
+  setTouchMode(state.touchMode);
   drawStage();
   window.requestAnimationFrame(frame);
 })();
