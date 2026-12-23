@@ -51,6 +51,7 @@
     relays: [],
     platforms: [],
     jumpQueued: false,
+    messageUntil: 0,
     player: { x: 116, y: 570, width: 28, height: 38, vx: 0, vy: 0 },
     keys: new Set()
   };
@@ -142,6 +143,27 @@
       heart.setAttribute("aria-hidden", "true");
       return heart;
     }));
+    const beatCanvas = byId("hud-beat-canvas");
+    const beatContext = beatCanvas.getContext("2d");
+    if (beatContext) {
+      const phase = state.relays.find((relay) => !relay.synced)?.phase || 0;
+      beatContext.clearRect(0, 0, beatCanvas.width, beatCanvas.height);
+      beatContext.strokeStyle = "rgba(255, 191, 0, 0.35)";
+      beatContext.lineWidth = 4;
+      beatContext.beginPath();
+      beatContext.arc(22, 22, 17, 0, Math.PI * 2);
+      beatContext.stroke();
+      beatContext.strokeStyle = "#ffd700";
+      beatContext.beginPath();
+      beatContext.arc(22, 22, 17, 1.15, 1.85);
+      beatContext.stroke();
+      beatContext.strokeStyle = "#fff5dc";
+      beatContext.lineWidth = 2;
+      beatContext.beginPath();
+      beatContext.moveTo(22, 22);
+      beatContext.lineTo(22 + Math.cos(phase) * 15, 22 + Math.sin(phase) * 15);
+      beatContext.stroke();
+    }
   }
 
   function drawStage() {
@@ -175,6 +197,15 @@
       ctx.beginPath();
       ctx.arc(0, 0, 15, 0, Math.PI * 2);
       ctx.fill();
+      if (!relay.synced) {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255, 245, 220, 0.8)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(relay.phase) * 19, Math.sin(relay.phase) * 19);
+        ctx.stroke();
+      }
       ctx.restore();
     });
 
@@ -182,6 +213,60 @@
     ctx.fillRect(state.player.x, state.player.y, state.player.width, state.player.height);
     ctx.fillStyle = "#fff5dc";
     ctx.fillRect(state.player.x + 16, state.player.y + 8, 5, 5);
+  }
+
+  function setMessage(message) {
+    byId("objective-banner").textContent = message;
+    state.messageUntil = performance.now() + 1800;
+  }
+
+  function switchHand() {
+    state.activeHand = state.activeHand === "gold" ? "amber" : "gold";
+    updateHud();
+    setMessage(`${state.activeHand.toUpperCase()} HAND ACTIVE`);
+  }
+
+  function syncRelay() {
+    const player = state.player;
+    const relay = state.relays
+      .filter((item) => !item.synced)
+      .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x))[0];
+    if (!relay || Math.abs(relay.x - (player.x + player.width / 2)) > 78) {
+      setMessage("MOVE CLOSER TO A RELAY");
+      return;
+    }
+    if (relay.color !== state.activeHand) {
+      setMessage(`SWITCH TO THE ${relay.color.toUpperCase()} HAND`);
+      return;
+    }
+    const difference = Math.abs(Math.atan2(Math.sin(relay.phase - 1.5), Math.cos(relay.phase - 1.5)));
+    if (difference > 0.34 || performance.now() < relay.lockedUntil) {
+      relay.lockedUntil = performance.now() + 350;
+      setMessage("MISTIMED — WATCH THE GOLDEN ZONE");
+      return;
+    }
+    relay.synced = true;
+    state.score += 250;
+    setMessage("RELAY SYNCHRONIZED +250");
+    if (state.relays.every((item) => item.synced)) completeLevel();
+  }
+
+  function completeLevel() {
+    state.running = false;
+    state.completed = Math.max(state.completed, state.level + 1);
+    state.totalScore += state.score;
+    byId("complete-title").textContent = state.level === LEVELS.length - 1 ? "Chronograph Restored!" : "Level Complete!";
+    byId("complete-subtitle").textContent = LEVELS[state.level].description;
+    byId("complete-score").textContent = String(state.score);
+    byId("complete-time").textContent = formatTime(state.elapsed);
+    byId("complete-relays").textContent = `${state.relays.length} / ${state.relays.length}`;
+    byId("complete-total").textContent = String(state.totalScore);
+    const nextButton = byId("btn-next-level");
+    nextButton.disabled = state.level === LEVELS.length - 1;
+    nextButton.textContent = state.level === LEVELS.length - 1 ? "Campaign Complete" : "Next Level →";
+    buildLevelTiles();
+    updateMenuStats();
+    setOverlay("complete", true);
   }
 
   function updatePlayer(delta) {
@@ -225,7 +310,11 @@
     if (state.running && !state.paused) {
       const delta = state.lastFrame ? Math.min((timestamp - state.lastFrame) / 1000, 0.05) : 0;
       state.elapsed += delta;
+      state.relays.forEach((relay) => {
+        if (!relay.synced) relay.phase = (relay.phase + delta * LEVELS[state.level].beatSpeed * 2.5) % (Math.PI * 2);
+      });
       updatePlayer(delta);
+      if (timestamp > state.messageUntil) byId("objective-banner").textContent = LEVELS[state.level].description;
       updateHud();
       drawStage();
     }
@@ -268,11 +357,17 @@
       setScreen("menu");
       updateMenuStats();
     });
+    byId("touch-btn-switch").addEventListener("click", switchHand);
+    byId("touch-btn-interact").addEventListener("click", syncRelay);
     document.addEventListener("keydown", (event) => {
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "a", "d", "w"].includes(key)) event.preventDefault();
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "a", "d", "w", "e"].includes(key)) event.preventDefault();
       state.keys.add(key);
-      if (["ArrowUp", "w", " "].includes(key) && !event.repeat) state.jumpQueued = true;
+      if (state.screen === "game" && !state.paused && !event.repeat) {
+        if (["ArrowUp", "w"].includes(key)) state.jumpQueued = true;
+        if (key === " ") syncRelay();
+        if (key === "e") switchHand();
+      }
       if (key === "Escape" && state.screen === "game") setOverlay("pause", !state.paused);
     });
     document.addEventListener("keyup", (event) => {
