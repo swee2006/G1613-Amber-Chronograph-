@@ -49,6 +49,8 @@
     health: 3,
     activeHand: "gold",
     relays: [],
+    platforms: [],
+    jumpQueued: false,
     player: { x: 116, y: 570, width: 28, height: 38, vx: 0, vy: 0 },
     keys: new Set()
   };
@@ -104,6 +106,13 @@
       synced: false,
       phase: 0
     }));
+    state.platforms = [
+      { x: 0, y: 630, width: WIDTH, height: 90 },
+      { x: 300, y: 535, width: 180, height: 24 },
+      { x: 610, y: 455, width: 190, height: 24 },
+      { x: 920, y: 525, width: 190, height: 24 }
+    ];
+    state.jumpQueued = false;
     state.player = { x: 116, y: 570, width: 28, height: 38, vx: 0, vy: 0 };
   }
 
@@ -151,10 +160,12 @@
       ctx.fill();
     }
 
-    ctx.fillStyle = "#4a2918";
-    ctx.fillRect(0, 630, WIDTH, 90);
-    ctx.fillStyle = "#a45d1c";
-    ctx.fillRect(0, 630, WIDTH, 5);
+    state.platforms.forEach((platform) => {
+      ctx.fillStyle = "#4a2918";
+      ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+      ctx.fillStyle = "#a45d1c";
+      ctx.fillRect(platform.x, platform.y, platform.width, 5);
+    });
     state.relays.forEach((relay) => {
       ctx.save();
       ctx.translate(relay.x, relay.y - 22);
@@ -173,9 +184,48 @@
     ctx.fillRect(state.player.x + 16, state.player.y + 8, 5, 5);
   }
 
+  function updatePlayer(delta) {
+    const player = state.player;
+    const movingLeft = state.keys.has("ArrowLeft") || state.keys.has("a");
+    const movingRight = state.keys.has("ArrowRight") || state.keys.has("d");
+    player.vx = (movingRight ? 260 : 0) - (movingLeft ? 260 : 0);
+    if (state.jumpQueued && player.grounded) {
+      player.vy = -570;
+      player.grounded = false;
+    }
+    state.jumpQueued = false;
+
+    const previousBottom = player.y + player.height;
+    player.x = Math.max(0, Math.min(WIDTH - player.width, player.x + player.vx * delta));
+    player.vy = Math.min(player.vy + 1500 * delta, 900);
+    player.y += player.vy * delta;
+    player.grounded = false;
+
+    if (player.vy >= 0) {
+      const nextBottom = player.y + player.height;
+      const platform = state.platforms.find((item) =>
+        previousBottom <= item.y
+        && nextBottom >= item.y
+        && player.x + player.width > item.x
+        && player.x < item.x + item.width
+      );
+      if (platform) {
+        player.y = platform.y - player.height;
+        player.vy = 0;
+        player.grounded = true;
+      }
+    }
+    if (player.y < 0) {
+      player.y = 0;
+      player.vy = 0;
+    }
+  }
+
   function frame(timestamp) {
     if (state.running && !state.paused) {
-      if (state.lastFrame) state.elapsed += Math.min((timestamp - state.lastFrame) / 1000, 0.05);
+      const delta = state.lastFrame ? Math.min((timestamp - state.lastFrame) / 1000, 0.05) : 0;
+      state.elapsed += delta;
+      updatePlayer(delta);
       updateHud();
       drawStage();
     }
@@ -219,7 +269,14 @@
       updateMenuStats();
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && state.screen === "game") setOverlay("pause", !state.paused);
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "a", "d", "w"].includes(key)) event.preventDefault();
+      state.keys.add(key);
+      if (["ArrowUp", "w", " "].includes(key) && !event.repeat) state.jumpQueued = true;
+      if (key === "Escape" && state.screen === "game") setOverlay("pause", !state.paused);
+    });
+    document.addEventListener("keyup", (event) => {
+      state.keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key);
     });
   }
 
